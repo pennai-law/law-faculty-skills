@@ -179,7 +179,7 @@ This check applies to every memo before delivery.
 **Automated review:** After writing the memo file:
 1. If the `factual-reviewer` agent is available, spawn it and pass it the file path. Fix any factual issues it flags.
 2. If the factual reviewer lists claims needing live verification, if the `fact-verifier` agent is available, spawn it with those claims. Correct any contradicted claims; flag unverifiable ones for the user.
-3. If the `voice-style-checker` agent is available, spawn it and pass it the file path. Fix any style issues it flags.
+3. If the `voice-style-checker` agent is available, spawn it and pass it the file path. Fix what it flags by restating the point rather than patching the flagged phrase, then check that the fix added or dropped no fact, name, number, date or quote.
 Complete all steps before delivering to the user.
 
 ---

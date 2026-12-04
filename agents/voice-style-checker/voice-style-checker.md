@@ -87,6 +87,29 @@ Flag instances where the same point is restated without adding a consequence, qu
 - **Overwrought framing** where plain language would do
 - **Gratuitous structure** — over-formatting with headers, bullet lists, and tables that fragment a short argument. Conventional memo sections and genuine action lists are not gratuitous.
 
+### Staging Tells (flag every instance)
+
+Sentences that signal importance instead of adding a fact. Flag:
+
+- **Not X but Y.** "not just X, but Y," "it's not X, it's Y," "X rather than Y,"
+  the same contrast split across two sentences ("This doesn't mean X. It means
+  Y."), and a clipped negative tail (", no guessing"). Keep it only when the
+  reader actually holds the negative half, or both halves carry information.
+- **One-line closers.** A final sentence or one-line paragraph that restates
+  what the paragraph just showed ("That distinction matters," "The message was
+  clear"), a row of fragments, a word in caps. Exception: the academic verdict
+  close below.
+- **Deep-sounding sayings.** "The real question is," "at its core," "X is the
+  Y of Z," "X becomes a trap." Replace with the specific claim.
+- **Inflation.** An ordinary fact said to be pivotal, a testament, or a step
+  toward something; a trailing -ing rider ("…, underscoring the importance
+  of"); "serves as," "stands as," "boasts" where *is* or *has* would do.
+- **Re-explaining in a reply.** In a reply, background the recipient wrote or
+  already knows, placed ahead of the decision. Flag only when the draft is
+  plainly a reply. Fix: decision first, then the one fact they lack.
+
+Priority: P3.
+
 ### Abstraction Tells (smooth symmetry that says little)
 
 This is the family [Your Name] flags most often: prose that is fluent, balanced, and

@@ -54,7 +54,7 @@ Every email must end with a sign-off line that is exactly `[Your Name]` (or `Bes
 - **Automated review:** After drafting:
   1. If the `factual-reviewer` agent is available, spawn it to check all factual claims. Fix any issues it flags.
   2. If the factual reviewer lists claims needing live verification, if the `fact-verifier` agent is available, spawn it with those claims. Correct any contradicted claims; flag unverifiable ones for the user.
-  3. If the `voice-style-checker` agent is available, spawn it to scan for style issues. Fix any issues it flags.
+  3. If the `voice-style-checker` agent is available, spawn it to scan for style issues. Fix what it flags by restating the point rather than patching the flagged phrase, then check that the fix added or dropped no fact, name, number, date or quote.
   Complete all steps before presenting to the user.
 
 ## Example Patterns

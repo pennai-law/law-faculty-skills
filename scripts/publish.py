@@ -140,7 +140,12 @@ FILE_RENAME_RULES = [
 #   - "cross-model routing": eddie's cross-vendor peer review needs a pinned
 #     peer CLI and a private ledger; it stays private while in dogfood. Its
 #     helpers are skipped via SKIP_FILES / SKIP_FILE_PATTERNS.
-SECTION_EXCLUDES = {"voice feedback capture", "voice score check", "cross-model routing"}
+#   - "humanizer patterns": voice-style-checker reads a vendored humanizer
+#     catalog and Polk's overrides from the private polk-voice-tools skill,
+#     which is not published. The same catalog's "Humanizer screen" in the
+#     drafting skills sits under "Voice score check" and goes with it.
+SECTION_EXCLUDES = {"voice feedback capture", "voice score check", "cross-model routing",
+                    "humanizer patterns"}
 
 # --- Scrub Rules ---
 # Applied IN ORDER to all text file content.
@@ -492,7 +497,8 @@ PERSONAL_IDENTIFIER_TOKENS = ["Polk", "Wagner", "pwagner", "polkwagner", "polk@"
 # accurate program name that may legitimately appear. The Box folder below it
 # is the private part.
 EXTRA_PRIVATE_STRINGS = ["AKfycbw", "~/code/voice-feedback", "AI Final Exam Project",
-                         ".claude/scripts/voice-score"]
+                         ".claude/scripts/voice-score", "polk-voice-tools",
+                         "humanizer-polk-overrides"]
 
 # Optional private scrub rules loaded from OUTSIDE the repo. Third-party real
 # names (colleagues, cited academics) that appear in source skills/fixtures must
