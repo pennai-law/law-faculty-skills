@@ -1,59 +1,67 @@
-# AI Skills for Penn Carey Law Faculty
+# AI Skills for Law Faculty
 
-A collection of skills for AI coding assistants — built for teaching, document production, and course preparation at Penn Carey Law.
+Skills for AI assistants that help law faculty write exams, build class problems, and prepare for class. From the [Penn Carey Law AI Project](https://pennai.law).
 
-Every skill in this repository conforms to the **[agentskills specification](https://github.com/agentskills/agentskills)**, a cross-tool standard for AI assistant skills. That means they work with any compatible tool, not just one vendor. Currently supported tools include [Claude Code](https://claude.ai/code), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [ChatGPT](https://chatgpt.com) (including ChatGPT EDU), and any other tool that reads the agentskills format. Pick the skills useful to you.
+Every skill follows the **[agentskills specification](https://github.com/agentskills/agentskills)**, a cross-tool format for AI assistant skills, so the same files work in [Claude Code](https://claude.ai/code), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [ChatGPT](https://chatgpt.com) (including ChatGPT EDU), and any other tool that reads the format. Install the ones you want.
 
-## What Are Agentskills?
+## What is a skill?
 
-Each skill is a directory containing a **SKILL.md** file — a markdown document with YAML frontmatter that tells the AI assistant what the skill does and how to execute it. The [agentskills specification](https://github.com/agentskills/agentskills) defines the format so that any compatible tool can discover and use skills without vendor-specific configuration.
+A skill is a folder with a **SKILL.md** file: a markdown document whose header tells the assistant what the skill does and when to use it, followed by the instructions it follows.
 
 ```
 law-mcq-generator/
-  SKILL.md          ← skill definition (YAML frontmatter + instructions)
-  assets/           ← images, logos (optional)
+  SKILL.md          ← skill definition (header + instructions)
+  assets/           ← templates, logos (optional)
   scripts/          ← helper scripts (optional)
 ```
 
-Skills are invoked naturally in conversation — you don't need special syntax:
+You don't need special commands. Ask in plain language and the assistant picks the skill:
 
-- *"Write a memo to the faculty about the new grading policy"* → triggers law-memo
-- *"Generate 20 multiple choice questions covering chapters 3-5"* → triggers law-mcq-generator
-- *"Review my slides for Tuesday's class"* → triggers lecture-slide-reviewer
-- *"Create a class problem for session 12"* → triggers law-class-problems
-- *"Prep class 8"* → triggers law-class-prep
+- *"Generate 20 multiple choice questions covering chapters 3-5"* → law-mcq-generator
+- *"Draft an issue-spotter for my Evidence final"* → law-essay-generator
+- *"Create a class problem for session 12"* → law-class-problems
+- *"Review my slides for Tuesday's class"* → lecture-slide-reviewer
+- *"Prep class 8"* → law-class-prep
 
-## Available Skills
+## The skills
 
-| Skill | What It Does | Extra Dependencies |
+**Exams**
+
+| Skill | What it does | Extra dependencies |
 |---|---|---|
-| **law-mcq-generator** | Generate multiple-choice exam questions for any law course, grounded in psychometric research | python-docx |
-| **law-essay-generator** | Generate essay exam questions with SOLO taxonomy layering and rubrics | python-docx |
-| **law-class-problems** | Create and revise adversarial in-class problems for any law course | None |
-| **law-class-prep** | Full class prep: slide alignment, problem review, and lecture guide | python-docx |
-| **lecture-slide-reviewer** | Review lecture slides against assigned readings for coverage and pacing | None |
-| **law-memo** | Produce formatted .docx memos with Penn Carey Law letterhead | python-docx |
-| **law-document** | Produce formatted .docx proposals, reports, and briefing documents | python-docx |
-| **law-email-style** | Draft emails in a professional academic voice | None |
-| **docx-comment-summary** | Extract and summarize all comments from Word documents | None (stdlib only) |
-| **materials-md** | Convert PDF, DOCX, PPTX, or HTML to clean, AI-ready markdown | [materials-converter](https://github.com/ai-teaching-lab/materials-converter) (`docling`) |
-| **rex** | Critical review of code, plans, or designs | None |
-| **eddie** | Senior-level editorial review of any document — checks factual accuracy, citations, internal consistency, institutional sensitivity, voice/style, and AI failure modes | None |
+| **law-mcq-generator** | Multiple-choice questions for any law course: fact-pattern clusters, checked distractors, and an answer key | python-docx |
+| **law-essay-generator** | Essay exam questions (issue spotters and fact patterns) with a rubric and model answer | python-docx |
 
-Each skill's SKILL.md file contains the full reference for what it does and how to use it.
+**Class preparation**
 
-## Sub-Agents
+| Skill | What it does | Extra dependencies |
+|---|---|---|
+| **law-class-problems** | Create or revise in-class problems and hypotheticals tied to a session's readings | None |
+| **law-class-prep** | Full prep for one session: slide-to-reading alignment, problem review, and a lecture guide | python-docx |
+| **lecture-slide-reviewer** | Check lecture slides against the assigned readings for coverage, gaps, and pacing | None |
+| **materials-md** | Convert PDF, DOCX, PPTX, or HTML course materials to clean markdown an AI tool can read | [materials-converter](https://github.com/pennai-law/materials-converter) (`docling`) |
 
-Several skills dispatch parallel sub-agents for quality checks — these live under `agents/` in this repo. Install them into `~/.claude/agents/` (or the agents directory for your tool) to get the full experience.
+**Supporting skills**
+
+| Skill | What it does | Extra dependencies |
+|---|---|---|
+| **law-document** | Formatting conventions for Word documents in Penn Carey Law style. The exam and class-prep skills use it for their .docx output. | python-docx |
+| **tufte-visuals** | Guidance for honest, readable charts, tables, and diagrams. law-document points to it. | None |
+| **docx-comment-summary** | Pull every reviewer comment out of one or more Word files into a markdown report | None (stdlib only) |
+
+Each skill's SKILL.md is the full reference for what it does.
+
+## Sub-agents
+
+The exam and class-prep skills hand quality checks to sub-agents that run in parallel. They live under `agents/`. Install them into `~/.claude/agents/` (or your tool's agents folder) for the full set of checks.
 
 | Used by | Agents |
 |---|---|
-| **eddie** | factual-pipeline-orchestrator (which in turn spawns factual-reviewer, institutional-claim-extractor, claim-merge-agent, fact-verifier, coverage-auditor, adversarial-reverifier, disagreement-analyzer), eddie-consistency-checker, voice-style-checker |
 | **law-mcq-generator** | adversarial-balance-validator, construct-alignment-tracer, double-read-pass, emphasis-map-builder, mcq-structural-reviewer |
 | **law-essay-generator** | adversarial-balance-validator, construct-alignment-tracer, double-read-pass, emphasis-map-builder |
 | **lecture-slide-reviewer**, **law-class-prep** | slide-reading-alignment |
 
-Skills work without their agents — each skill wraps agent calls in `if the <name> agent is available, spawn it` guards — but quality-of-result is meaningfully lower without them. On tools that don't support sub-agents (Gemini CLI, ChatGPT), skills fall back to running the checks inline where possible.
+The skills run without their agents, because every agent call is written as "if the agent is available, use it," but the results are noticeably weaker. A few skills also mention optional agents that aren't in this collection (`voice-style-checker`, `factual-reviewer`, `fact-verifier`); those steps are skipped. On tools without sub-agents (Gemini CLI, ChatGPT), the skills run the checks inline where they can.
 
 Copy all agents at once:
 ```bash
@@ -62,102 +70,96 @@ cp -r agents/* ~/.claude/agents/
 
 ## Prerequisites
 
-1. **An AI coding assistant** — [Claude Code](https://claude.ai/code), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [ChatGPT](https://chatgpt.com) (including ChatGPT EDU), or any tool that supports the [agentskills specification](https://github.com/agentskills/agentskills).
+1. **An AI assistant** that reads the [agentskills format](https://github.com/agentskills/agentskills): [Claude Code](https://claude.ai/code), [Gemini CLI](https://github.com/google-gemini/gemini-cli), or [ChatGPT](https://chatgpt.com) (including ChatGPT EDU).
 
-2. **Python 3** (for skills that produce .docx output):
+2. **Python 3**, for the skills that produce .docx files:
    ```bash
    pip install python-docx
    ```
 
-3. **Pandoc** (for some document conversions):
+3. **Pandoc**, for some document conversions:
    ```bash
    brew install pandoc    # macOS
    ```
 
 ## Installation
 
-The method depends on which AI tool you use.
-
 ### Claude Code
 
-**Easiest — have Claude install it for you.** Start a Claude Code session and ask:
+**Easiest: ask Claude to install it.** Start a Claude Code session and say:
 
 ```
 Install the law-mcq-generator skill from
-https://github.com/polkwagner/law-faculty-skills into ~/.claude/skills/
+https://github.com/pennai-law/law-faculty-skills into ~/.claude/skills/
 ```
 
-Claude fetches the skill folder and puts it where it belongs. Skills are picked
-up immediately, with no restart. Run `/skills` to confirm it's listed.
+Claude fetches the skill folder and puts it in place. Skills load immediately, with no restart. Run `/skills` to confirm it's listed.
 
 **Or install it yourself.** Skills live in `~/.claude/skills/`, one folder each:
 
 ```bash
-git clone https://github.com/polkwagner/law-faculty-skills.git
+git clone https://github.com/pennai-law/law-faculty-skills.git
 mkdir -p ~/.claude/skills
 cp -r law-faculty-skills/law-mcq-generator ~/.claude/skills/
 ```
 
-Swap `law-mcq-generator` for whichever skill you want, or repeat the last line
-to install several.
+Swap `law-mcq-generator` for the skill you want, or repeat the last line for several.
 
 ### Gemini CLI
 
-Same idea, different destination — Gemini reads user skills from
-`~/.gemini/skills/`:
+Same steps, different folder. Gemini reads user skills from `~/.gemini/skills/`:
 
 ```bash
-git clone https://github.com/polkwagner/law-faculty-skills.git
+git clone https://github.com/pennai-law/law-faculty-skills.git
 mkdir -p ~/.gemini/skills
 cp -r law-faculty-skills/law-mcq-generator ~/.gemini/skills/
 ```
 
 ### ChatGPT (including ChatGPT EDU)
 
-ChatGPT has native [Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) support on Business, Enterprise, and EDU plans — which includes Penn's ChatGPT EDU.
+ChatGPT supports [Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) on Business, Enterprise, and EDU plans, which includes Penn's ChatGPT EDU.
 
-**Option 1 — Upload as a ChatGPT Skill (recommended):**
+**Option 1: upload as a ChatGPT Skill (recommended)**
 
 1. Download the SKILL.md file for the skill you want from this repository
-2. In ChatGPT, go to your **Skills** page
+2. In ChatGPT, open your **Skills** page
 3. Click **New skill** → **Upload from your computer**
 4. Upload the SKILL.md file
 
-The skill will appear in your skills list and can be shared with colleagues in your workspace.
+The skill appears in your list and can be shared with colleagues in your workspace.
 
-**Option 2 — Use as a Custom GPT:**
+**Option 2: use it as a Custom GPT**
 
-If you prefer Custom GPTs, or if Skills aren't yet enabled in your workspace:
+If Skills aren't enabled in your workspace:
 
-1. Open the SKILL.md file and copy the content below the `---` frontmatter block
+1. Open the SKILL.md file and copy everything below the `---` header block
 2. Create a Custom GPT and paste it into the **Instructions** field
 
-**What works well:** Skills focused on writing and analysis — law-email-style, law-class-problems, lecture-slide-reviewer, rex, and the exam generators (law-mcq-generator, law-essay-generator) when producing plain-text output.
+**What works well:** law-class-problems, lecture-slide-reviewer, and the exam generators (law-mcq-generator, law-essay-generator) when you want plain-text output.
 
-**Limitations:** Skills that produce formatted .docx files (law-memo, law-document) rely on Python scripts and file-system access that ChatGPT's environment handles differently. You'll get the content but may not get the exact Penn Carey Law formatting.
+**Limitations:** the .docx output relies on Python scripts and file access that ChatGPT handles differently. You'll get the content, but maybe not the exact formatting.
 
 ### Other tools
 
-Copy skill directories into wherever your tool reads agentskills. The SKILL.md files conform to the [agentskills specification](https://github.com/agentskills/agentskills), so any compliant tool will discover and use them.
+Copy skill folders to wherever your tool reads agentskills.
 
 ## Customization
 
-After installing a skill, customize it for your own use:
-
 ### Your name and title
-Several skills use placeholder text that you should replace with your own information. Open the SKILL.md file in any installed skill and search for:
-- `[Your Name]` — replace with your name
-- `[Your Title]` — replace with your title (e.g., "Professor of Law")
+Some skills use placeholder text. Open the SKILL.md of an installed skill and replace:
+- `[Your Name]` with your name
+- `[Your Title]` with your title (e.g., "Professor of Law")
 
 ### Course presets
-The exam-generation skills (law-mcq-generator, law-essay-generator) include an IP course preset. To add your own course:
-- Open the skill's SKILL.md
-- Find the "Course Presets" table
-- Add a row with your course name, casebook, and doctrinal areas
+The exam generators (law-mcq-generator, law-essay-generator) ship with an IP course preset. To add your course, open the skill's SKILL.md, find the "Course Presets" table, and add a row with your course name, casebook, and doctrinal areas.
 
 ### Document formatting
-The memo and document skills use Penn Carey Law branding (logo, Cambria font). These work out of the box — the logo is bundled with the skill.
+law-document uses Penn Carey Law branding (logo, Cambria font). The logo is bundled with the skill.
+
+## License
+
+[CC BY 4.0](LICENSE). Use and adapt these skills with attribution to the Penn Carey Law AI Project.
 
 ## Questions?
 
-Contact Polk Wagner (pwagner@law.upenn.edu) for help getting started.
+Contact Polk Wagner (pwagner@law.upenn.edu) for help getting started, or see [pennai.law](https://pennai.law).

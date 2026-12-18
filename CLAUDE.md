@@ -9,7 +9,9 @@ A public collection of Claude Code custom skills for Penn Carey Law faculty. The
 - **Skills** — each subdirectory at repo root is a standalone skill with a `SKILL.md` file. Faculty install individual skills into `~/.claude/skills/`.
 - **Agents** — reusable sub-agents under `agents/<name>/<name>.md`. Skills reference agents by name via the `Task` tool. Faculty install them into `~/.claude/agents/`.
 
-Several skills (eddie, law-mcq-generator, law-essay-generator, lecture-slide-reviewer, law-class-prep) dispatch parallel sub-agents for quality checks. Skills work on their own but degrade gracefully without agents — scrub rules wrap every agent call in "if the `X` agent is available, spawn it" hedges.
+**Scope: skills a law faculty member would use for teaching and course work** (decided 2026-12-18). The maintainer's own writing, review, and engineering tools stay private even when generic. `eddie`, `rex`, `law-memo`, and `law-email-style` were published until 2026-12-18; they are now in `RETIRED_SKILLS`, and eddie's agent pipeline plus `voice-style-checker` are in `RETIRED_AGENTS`. `law-document` and `tufte-visuals` stay only because published skills point at them.
+
+Several skills (law-mcq-generator, law-essay-generator, lecture-slide-reviewer, law-class-prep) dispatch parallel sub-agents for quality checks. Skills work on their own but degrade gracefully without agents — scrub rules wrap every agent call in "if the `X` agent is available, spawn it" hedges. Some published skills still name agents that are not in this repo (`voice-style-checker`, `factual-reviewer`, `fact-verifier`); those calls are skipped when the agent is absent.
 
 ## Agentskills Spec Compliance
 
@@ -39,9 +41,6 @@ python3 law-mcq-generator/validate_mcq.py exam.docx answer_key.docx
 
 # Extract comments from Word documents (stdlib only, no pip deps)
 python3 docx-comment-summary/scripts/extract_comments.py file1.docx [file2.docx ...] [-o output.md]
-
-# Run an eddie regression fixture (black-box — diff the report against eddie/tests/expected.md)
-/eddie skills/eddie/tests/fixtures/<fixture>.md be aggressive lessons=skills/eddie/tests/lessons.md
 ```
 
 Tests (`test_publish.py`) run automatically before every publish. They guard the privacy-critical scrub paths (text regex, docx metadata, derived verification set). Pass `--skip-tests` to bypass; don't.
@@ -50,16 +49,16 @@ Tests (`test_publish.py`) run automatically before every publish. They guard the
 
 Skills fall into two categories with different editing workflows:
 
-**Synced skills (9)** — source of truth is `~/.claude/skills/`. Edit there, then run `scripts/publish.py` to copy, rename, and scrub into the repo. Never edit these in-repo — changes will be overwritten on next publish.
+**Synced skills (6)** — source of truth is `~/.claude/skills/`. Edit there, then run `scripts/publish.py` to copy, rename, and scrub into the repo. Never edit these in-repo — changes will be overwritten on next publish.
 
-Synced: `law-mcq-generator`, `law-essay-generator`, `lecture-slide-reviewer`, `law-memo`, `law-document`, `law-email-style`, `docx-comment-summary`, `rex`, `eddie`
+Synced: `law-mcq-generator`, `law-essay-generator`, `lecture-slide-reviewer`, `docx-comment-summary`, `law-document`, `tufte-visuals`
 
 **Repo-maintained skills (3)** — edited directly in the repo. Not in the publish pipeline's `SKILL_MAP`.
 
 Repo-maintained: `law-class-problems`, `law-class-prep`, `materials-md`
 
 `materials-md` is a thin natural-language wrapper around the standalone
-[`materials-converter`](https://github.com/ai-teaching-lab/materials-converter) tool
+[`materials-converter`](https://github.com/pennai-law/materials-converter) tool
 (installed via pip). It is intentionally repo-maintained rather than synced: the maintainer's
 local `~/.claude/skills/materials-md/` still points at a local checkout, while the published
 copy targets the pip-installed `materials-convert` command.
@@ -117,12 +116,11 @@ provably contained six, because it had read the wrong branch's copy.
 
 `scripts/publish.py` syncs from the maintainer's `~/.claude/skills/` and `~/.claude/agents/`:
 
+0. Deletes the published copies of anything in `RETIRED_SKILLS` / `RETIRED_AGENTS` (an explicit list, never "anything unmapped": the local checkout also holds gitignored private source copies that must not be touched)
 1. Copies skills listed in `SKILL_MAP` — source name → published name:
-   - `polk-memo` → `law-memo`
    - `polk-document` → `law-document`
-   - `polk-email-style` → `law-email-style`
-   - All others keep their names (`law-mcq-generator`, `law-essay-generator`, `lecture-slide-reviewer`, `docx-comment-summary`, `rex`, `eddie`)
-2. Copies agents listed in `AGENT_MAP` into `agents/<name>/` (16 agents, names unchanged)
+   - All others keep their names (`law-mcq-generator`, `law-essay-generator`, `lecture-slide-reviewer`, `docx-comment-summary`, `tufte-visuals`)
+2. Copies agents listed in `AGENT_MAP` into `agents/<name>/` (6 agents, names unchanged)
 3. `EXCLUDED_SKILLS` safety check blocks publication of `send-to-email`, `polk-slides`, `class-prep`, `project-folder-setup`, `polk-zotero` (Polk-personalized), and `md-to-pdf` (bundles licensed fonts)
 4. Applies ordered regex scrub rules to skills AND agents (name, title, email → placeholders)
 5. `SKIP_DIRS` excludes `plans/`, `specs/`, `_archive/`, `__pycache__/` (internal working artifacts)
@@ -164,19 +162,6 @@ Several directories exist locally (as source skills or private skills) but are g
 
 - **`law-mcq-generator/validate_mcq.py`** — Post-generation validation for MCQ exams. Checks structural integrity, answer distribution, narrative coherence, and summary accuracy across exam and answer key .docx files. Requires `python-docx`.
 - **`docx-comment-summary/scripts/extract_comments.py`** — Parses Word XML directly (stdlib `zipfile` + `ElementTree`, no pip deps) to extract comments with author, timestamp, anchored text, and replies.
-
-## Eddie Fixture Regression Harness
-
-Eddie is an LLM document-reviewer, so it's tested as a black box, not with assertions. `eddie/tests/` ships as published content (it's in source `~/.claude/skills/eddie/`, so it survives `copy_tree`):
-
-- `tests/fixtures/*.md` — input documents, each engineered to provoke specific catches (personnel drift, misattributed affiliations, fabricated citations, a clean control).
-- `tests/expected.md` — the validation reference (kept OUT of `fixtures/` so review agents reading the input directory cannot find the answer key): the P1/P2 findings each fixture *should* produce. Exact wording varies; check category and priority.
-- `tests/NAMES.md` — the test name registry (auto-discovered by the orchestrator's tree walk). `tests/lessons.md` — test calibrations, passed via the `lessons=` invocation arg so they don't touch the real user-global lessons file.
-- `templates/NAMES.md.template` — scaffolding the skill offers when a project has no name registry.
-
-To validate after editing eddie: run each fixture with the command above, diff the report against `expected.md`. Fewer catches than expected → the spec regressed. More catches (false positives) → second-eyes/calibration regressed. Because eddie is **synced**, edit fixtures and calibrations in `~/.claude/skills/eddie/`, not in-repo.
-
-`lessons.md` calibrations are user-global at `~/.claude/skills/eddie/lessons.md`; the repo's `eddie/lessons.md` is the published reference copy.
 
 ## Skill File Format (SKILL.md)
 
@@ -229,7 +214,7 @@ All enforce construct alignment: every tested issue must trace to assigned readi
 
 ## Dependencies
 
-- **python-docx**: Used by memo, document, MCQ, essay, and validate_mcq for .docx generation/parsing
+- **python-docx**: Used by document, MCQ, essay, class-prep, and validate_mcq for .docx generation/parsing
 - **WeasyPrint**: Used by md-to-pdf, which is private and excluded from publish (see `EXCLUDED_SKILLS` in `scripts/publish.py`) — it bundles licensed ITC Stone Serif fonts that can't be redistributed
 - **docx-comment-summary**: stdlib only (no pip dependencies) — parses .docx XML directly
 

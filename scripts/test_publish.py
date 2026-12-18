@@ -225,7 +225,9 @@ class ScrubDocxTests(unittest.TestCase):
     def test_real_fixture_docx_scrubs_clean(self):
         # Fallback/integration: run the scrubber against a real repo fixture
         # and verify no private string survives in the output's core.xml.
-        fixture = publish.REPO_ROOT / "law-memo" / "law-memo_sample.docx"
+        # law-memo (and its sample) was retired 2026-12-18; use a template
+        # from a skill that is still published.
+        fixture = publish.REPO_ROOT / "law-mcq-generator" / "exam_template.docx"
         if not fixture.exists():
             self.skipTest(f"fixture {fixture} missing")
         dst = Path(self.tmp.name) / "fixture-out.docx"

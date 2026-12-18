@@ -33,19 +33,22 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 OUTPUT_ROOT = REPO_ROOT
 AGENTS_OUTPUT_DIR = OUTPUT_ROOT / "agents"
 
-# Skills to include (source_name -> published_name)
+# Skills to include (source_name -> published_name).
+#
+# The public repo carries only skills a law faculty member would use for
+# teaching and course work (decided 2026-12-18). Polk's own writing, review,
+# and engineering tools stay private even when they are generic: eddie, rex,
+# law-memo (polk-memo), and law-email-style (polk-email-style) were published
+# until 2026-12-18 and are now listed in RETIRED_SKILLS below.
 SKILL_MAP = {
     "law-mcq-generator":     "law-mcq-generator",
     "law-essay-generator":   "law-essay-generator",
     "lecture-slide-reviewer": "lecture-slide-reviewer",
-    "polk-memo":             "law-memo",
-    "polk-document":         "law-document",
-    "polk-email-style":      "law-email-style",
     "docx-comment-summary":  "docx-comment-summary",
-    "rex":                   "rex",
-    "eddie":                 "eddie",
-    # Generic information-design guidance — no institutional or personal content.
-    # It MUST stay published: law-document and law-memo both point installers at
+    # Kept as a dependency: law-essay-generator and law-class-prep both tell
+    # installers to read the law-document skill for .docx formatting.
+    "polk-document":         "law-document",
+    # Kept as a dependency: law-document points installers at
     # ~/.claude/skills/tufte-visuals/, and there is no scrub rule rewriting that
     # path, so dropping it from this map ships a dangling reference.
     "tufte-visuals":         "tufte-visuals",
@@ -53,26 +56,38 @@ SKILL_MAP = {
 
 # Agents to include (source_name -> published_name). Agents are shared
 # infrastructure — skills reference them by name. Published to agents/<name>/.
+# Only agents the published skills dispatch are listed; eddie's pipeline and
+# voice-style-checker were retired with eddie on 2026-12-18 (RETIRED_AGENTS).
 AGENT_MAP = {
     "adversarial-balance-validator":  "adversarial-balance-validator",
-    "adversarial-reverifier":         "adversarial-reverifier",
-    "claim-merge-agent":              "claim-merge-agent",
     "construct-alignment-tracer":     "construct-alignment-tracer",
-    "coverage-auditor":               "coverage-auditor",
-    "disagreement-analyzer":          "disagreement-analyzer",
     "double-read-pass":               "double-read-pass",
-    "eddie-consistency-checker":      "eddie-consistency-checker",
-    "eddie-second-eyes":              "eddie-second-eyes",
     "emphasis-map-builder":           "emphasis-map-builder",
-    "fact-verifier":                  "fact-verifier",
-    "factual-pipeline-orchestrator":  "factual-pipeline-orchestrator",
-    "factual-reviewer":               "factual-reviewer",
-    "fix-verifier":                   "fix-verifier",
-    "institutional-claim-extractor":  "institutional-claim-extractor",
     "mcq-structural-reviewer":        "mcq-structural-reviewer",
-    "quote-extractor":                "quote-extractor",
     "slide-reading-alignment":        "slide-reading-alignment",
-    "voice-style-checker":            "voice-style-checker",
+}
+
+# Published names that were once in SKILL_MAP / AGENT_MAP and have been
+# withdrawn. copy_tree only overwrites what is still mapped, so without this a
+# dropped skill's last published copy would sit in the repo indefinitely. The
+# retire step deletes these output directories on every run. An explicit list,
+# not "anything unmapped": the local checkout also holds gitignored private
+# source copies (polk-memo/, ip-problems/, ...) that must never be deleted.
+RETIRED_SKILLS = {"eddie", "rex", "law-memo", "law-email-style"}
+RETIRED_AGENTS = {
+    "adversarial-reverifier",
+    "claim-merge-agent",
+    "coverage-auditor",
+    "disagreement-analyzer",
+    "eddie-consistency-checker",
+    "eddie-second-eyes",
+    "fact-verifier",
+    "factual-pipeline-orchestrator",
+    "factual-reviewer",
+    "fix-verifier",
+    "institutional-claim-extractor",
+    "quote-extractor",
+    "voice-style-checker",
 }
 
 # Skills that should NOT appear in output (safety check)
@@ -482,6 +497,29 @@ def copy_agent(source_name: str, dest_name: str, manifest: list[str]):
     src = SOURCE_AGENTS_DIR / source_name
     dst = AGENTS_OUTPUT_DIR / dest_name
     copy_tree(src, dst, f"agent: {source_name} -> agents/{dest_name}", manifest, apply_rename=False)
+
+
+def retire_withdrawn(manifest: list[str]):
+    """Delete published output for skills and agents in RETIRED_SKILLS/AGENTS.
+
+    Only names on the explicit retired lists are touched, and only directly
+    under OUTPUT_ROOT (skills) or AGENTS_OUTPUT_DIR (agents).
+    """
+    clash = (RETIRED_SKILLS & set(SKILL_MAP.values())) | (RETIRED_AGENTS & set(AGENT_MAP.values()))
+    if clash:
+        raise SystemExit(f"ERROR: names are both mapped and retired: {sorted(clash)}")
+    manifest.append("\n--- Retire withdrawn skills and agents ---")
+    removed = False
+    for root, names, label in ((OUTPUT_ROOT, RETIRED_SKILLS, ""),
+                               (AGENTS_OUTPUT_DIR, RETIRED_AGENTS, "agents/")):
+        for name in sorted(names):
+            target = root / name
+            if target.is_dir():
+                shutil.rmtree(target)
+                manifest.append(f"  REMOVED: {label}{name}")
+                removed = True
+    if not removed:
+        manifest.append("  Nothing to remove")
 
 
 # --- Privacy verification ---
@@ -903,6 +941,8 @@ def main():
             )
             manifest.extend(f"    - {d}" for d in drift)
             manifest.append("")
+
+    retire_withdrawn(manifest)
 
     for source_name, dest_name in SKILL_MAP.items():
         copy_skill(source_name, dest_name, manifest)
