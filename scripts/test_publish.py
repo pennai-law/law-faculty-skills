@@ -140,6 +140,12 @@ Cross-reference: see the polk-document skill for shared formatting.
         self.assertIn("If the `foo-bar` agent is available, spawn it", out)
         self.assertNotIn("Spawn the `foo-bar` agent", out)
 
+    def test_course_specific_duration_default_removed(self):
+        src = "- Class duration in minutes (default: 80 for IP, 75 otherwise)"
+        out, _ = publish.scrub_text(src)
+        self.assertNotIn("80 for IP", out)
+        self.assertIn("take it from the syllabus", out)
+
     def test_polk_dir_reference_renamed(self):
         out, _ = publish.scrub_text(self.FIXTURE)
         self.assertIn("law-document", out)

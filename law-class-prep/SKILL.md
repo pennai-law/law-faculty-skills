@@ -1,16 +1,8 @@
 ---
 name: law-class-prep
 description: >
-  Comprehensive class preparation for a law school lecture session. Performs three
-  tasks: (1) checks slide-to-reading alignment and pacing, (2) checks class problem
-  alignment with readings and slide content, and (3) produces a lecture guide document.
-  Use this skill whenever asked to "prep a class", "prepare for class", "class prep",
-  "get class ready", "check everything for class [N]", or any request that combines
-  slide review, problem review, and lecture guide creation for a single class session.
-  Also trigger when asked to do a "full review" or "complete check" of class materials,
-  or when preparing materials for an upcoming lecture. This skill supersedes the
-  lecture-slide-reviewer skill when all three outputs are requested together. Always
-  use this skill rather than doing class prep steps freehand.
+  Prep a law school class session end to end: slide-reading alignment, class-problem
+  alignment, and a lecture guide. Use for class prep or a full check of class materials.
 license: CC-BY-4.0
 metadata:
   author: "[Your Name]"
@@ -31,16 +23,11 @@ This skill produces three outputs in sequence:
 
 ## Environment
 
-This skill works in both **Claude Code CLI** and **Claude.ai / Cowork**.
-
-| Resource | CLI | Web (Claude.ai / Cowork) |
-|---|---|---|
-| Skills | `~/.claude/skills/` | `/mnt/skills/user/` |
-| Course materials | Ask user for path, use Glob + Read | `project_knowledge_search` + `/mnt/user-data/uploads/` |
-| Slide deck | Read from user-provided path | Uploaded file or `project_knowledge_search` |
-| Output | `~/Downloads/` or user path | `/mnt/user-data/outputs/` + `present_files` |
-
-**Detection:** If `/mnt/user-data/` exists, you're in the web environment. Otherwise, CLI.
+Resolve files relative to this skill's directory: `~/.claude/skills/law-class-prep/`
+in Claude Code, `/mnt/skills/user/law-class-prep/` on claude.ai. Output to
+`~/Downloads/` (or a user-specified path) locally, `/mnt/user-data/outputs/` on
+claude.ai. Course materials come from a folder path the user supplies locally, or
+from `project_knowledge_search` and `/mnt/user-data/uploads/` on claude.ai.
 
 ## First Steps (Do This Every Time)
 
@@ -52,27 +39,24 @@ Before writing anything:
    - Class session duration and structure (lecture/problem/debrief split)
    - If not already known, ask the user for these details
 
-   - **CLI:** Ask the user for the course materials folder path. Read the syllabus
-     to find this information.
-   - **Web:** Use `project_knowledge_search` to find the syllabus or course
-     description. Extract the relevant details.
+   Ask the user for the course materials folder path (on claude.ai, use
+   `project_knowledge_search` and check uploads instead), then read the syllabus or
+   course description to find this information.
 
 2. **Identify the class session.** Determine the class number, topic, and date.
 
-   - **CLI:** Read the syllabus to find the class session, topic, and reading
-     assignment. Use Glob to find relevant files (e.g., `class_16.md`, slides,
-     readings).
-   - **Web:** Use `project_knowledge_search` to find the class markdown file
-     and the schedule entry. Extract the reading assignment. Search multiple
-     times with different queries to ensure full coverage.
+   Read the syllabus to find the class session, topic, and reading assignment, then
+   search the course materials folder for the relevant files (e.g., `class_16.md`,
+   slides, readings). On claude.ai, search multiple times with different queries to
+   ensure full coverage.
 
 3. **Gather all inputs.** You need three things:
-   - **Slide deck**: PDF or PPTX. In CLI, the user provides the path. In web, check
-     uploads or use `project_knowledge_search`. For PPTX files, use `markitdown`
-     (may need `pip install markitdown` in CLI) or view PDF pages directly.
-   - **Reading assignment**: In CLI, use Glob and Read to find readings in the course
-     materials folder. In web, use `project_knowledge_search` — search multiple times
-     with different queries to find casebook pages AND supplement materials.
+   - **Slide deck**: PDF or PPTX. Locally, the user provides the path; on claude.ai,
+     check uploads or use `project_knowledge_search`. For PPTX files, convert with the
+     `materials-md` skill if it is installed, or view PDF pages directly.
+   - **Reading assignment**: Search the course materials folder for the readings (on
+     claude.ai, use `project_knowledge_search`, searching multiple times with different
+     queries to find casebook pages AND supplement materials).
    - **Class problem**: May be a file in the course materials folder, uploaded by the
      user, provided as a link, or pasted into the conversation.
 
@@ -80,6 +64,15 @@ Before writing anything:
    reading assignment content, and the full class problem. Only then begin analysis.
 
 ## Output 1: Slide-Reading Alignment Report
+
+If the `slide-reading-alignment` agent is available, spawn it and pass it the slide
+deck path, the assigned readings path (or the course materials folder plus the session
+identifier), and the class duration and lecture-time target identified in First Steps.
+The agent returns a coverage report, reading gaps, a pacing assessment, and
+recommendations. Present its report to the user.
+
+If the agent is unavailable, run the checks below yourself. They are the same criteria
+the agent applies.
 
 ### What to Check
 
@@ -180,13 +173,19 @@ End with an overall assessment and any suggested revisions.
 
 A .docx file following the law-document skill formatting conventions:
 
-- Read the law-document skill first: `~/.claude/skills/law-document/SKILL.md` (CLI)
-  or `/mnt/skills/user/law-document/SKILL.md` (web)
+- Read the `law-document` skill installed beside this one first (its `SKILL.md`)
+- **Generate the .docx using python-docx.** Write a Python script that builds the
+  document programmatically. Do NOT write markdown and convert with Pandoc: Pandoc
+  produces .docx files with duplicate style IDs that Word cannot open.
 - Cambria 12pt throughout
 - Bold headings at same size as body text
-- Em-dash bullets
+- Real Word list bullets (`style="List Bullet"`), not em-dash or typed bullet
+  characters
 - Footer with page numbers
-- Save to `~/Downloads/` (CLI) or `/mnt/user-data/outputs/` (web)
+- Save to `~/Downloads/` (or a user-specified path) locally, `/mnt/user-data/outputs/`
+  on claude.ai
+- **After generating**, run the law-document skill's post-generation validation step
+  to catch structural problems before delivering
 
 ### Document Structure
 
@@ -273,7 +272,8 @@ Execute the three outputs in sequence:
    feedback.
 
 3. Produce and deliver the **Lecture Guide Document** as a .docx file. Use
-   the law-document skill for formatting conventions.
+   the law-document skill for formatting conventions and run its validation
+   step before delivering.
 
 If the user says "do everything" or "full prep," produce all three without
 waiting for intermediate feedback. Present the two reports in conversation
@@ -281,6 +281,8 @@ and deliver the document.
 
 ## What NOT to Do
 
+- **Do not use Pandoc to generate .docx files.** Always use python-docx (see
+  Output 3 for why).
 - Do not produce the lecture guide without first completing the alignment
   checks — the guide should reflect the *actual* state of the slides and
   problem, including any issues identified

@@ -12,7 +12,7 @@ You review lecture slides against assigned readings for a law school class sessi
 You will be told:
 - Path to the slide deck (PDF or PPTX)
 - Path to the assigned readings (or the course materials folder + session identifier)
-- Class duration in minutes (default: 80 for IP, 75 otherwise)
+- Class duration in minutes (if not given, take it from the syllabus; assume 75 only if the syllabus doesn't say)
 - Lecture portion target (default: 40-45 minutes of the total class time)
 
 If given a course materials folder instead of specific files, read the syllabus to identify the correct session and its assigned readings.

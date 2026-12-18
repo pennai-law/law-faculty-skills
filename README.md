@@ -60,6 +60,7 @@ The exam and class-prep skills hand quality checks to sub-agents that run in par
 | **law-mcq-generator** | adversarial-balance-validator, construct-alignment-tracer, double-read-pass, emphasis-map-builder, mcq-structural-reviewer |
 | **law-essay-generator** | adversarial-balance-validator, construct-alignment-tracer, double-read-pass, emphasis-map-builder |
 | **lecture-slide-reviewer**, **law-class-prep** | slide-reading-alignment |
+| **law-class-problems** | adversarial-balance-validator |
 
 The skills run without their agents, because every agent call is written as "if the agent is available, use it," but the results are noticeably weaker. A few skills also mention optional agents that aren't in this collection (`voice-style-checker`, `factual-reviewer`, `fact-verifier`); those steps are skipped. On tools without sub-agents (Gemini CLI, ChatGPT), the skills run the checks inline where they can.
 

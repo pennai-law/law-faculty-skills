@@ -1,10 +1,9 @@
 ---
 name: law-class-problems
 description: >
-  Revise and create class problems for a law school course. Use when asked to create,
-  update, or revise class problems, exercises, or hypotheticals for any law course.
-  Trigger phrases include "class problem", "update the problem", "create a problem for",
-  "revise the hypothetical", or references to specific class sessions needing problems.
+  Create or revise in-class problems for a law school course: adversarial hypotheticals
+  tied to a session's assigned readings. Use for any class problem, exercise, or
+  hypothetical request.
 license: CC-BY-4.0
 metadata:
   author: "[Your Name]"
@@ -133,16 +132,16 @@ for students.
 Use this when an existing class problem exists for the session.
 
 1. Read the syllabus, existing problem, and assigned readings
-2. Assess the existing problem against the core requirements:
-   - Does it have explicit adversarial role assignments?
-   - Does it test the assigned readings, referencing specific cases by name?
-   - Is the fact pattern detailed and vivid enough to support real argument (500-1000 words)?
-   - Are doctrines not yet covered properly fenced off?
-   - Is scope appropriate for ~20 minutes?
+2. Assess the existing problem against each Core Requirement and note what's
+   missing
 3. Revise: preserve the core narrative, characters, and scenario; fix what's
    missing; add what's needed
-4. Run the self-check before delivering
-5. Include Revision Notes at the end explaining what changed and why
+4. Check adversarial balance. If the `adversarial-balance-validator` agent is
+   available, spawn it (type: problem) and pass it the revised problem. Otherwise,
+   argue each side yourself and confirm both have genuinely strong arguments. If
+   any issue is imbalanced, adjust the facts.
+5. Run the self-check before delivering
+6. Include Revision Notes at the end explaining what changed and why
 
 ## Creation Workflow
 
@@ -161,9 +160,11 @@ Use this when no existing class problem exists for the session.
    - Include enough technical context that students can engage without
      outside knowledge
 4. Draft the full problem following the Problem Structure above
-5. Verify that both sides of the adversarial assignment have genuinely strong
-   arguments — if one side is obviously right, add or adjust facts until
-   the balance is real
+5. Check adversarial balance. If the `adversarial-balance-validator` agent is
+   available, spawn it (type: problem) and pass it the draft problem. Otherwise,
+   argue each side yourself and confirm both have genuinely strong arguments. If
+   any issue is flagged as imbalanced, add or adjust facts until the balance is
+   real.
 6. Run the self-check before delivering
 
 ## Self-Check Before Delivering
@@ -183,15 +184,4 @@ Use this when no existing class problem exists for the session.
 
 Save each problem as Markdown: `class-[NUMBER]-problem-[TOPIC-SLUG].md`
 
-## What NOT to Do
-
-- Do not ignore the existing class problem — it is your starting point
-- Do not create thin fact patterns with generic characters — every problem
-  needs vivid, specific, arguable facts
-- Do not write discussion questions without referencing the specific cases
-  and doctrines from the readings
-- Do not leave in issues that touch on doctrines not yet covered without
-  a scope note
-- Do not frame problems with a single correct answer
-- Do not include issues from readings not yet assigned
-- Do not generate answer keys or grading rubrics unless specifically asked
+Do not generate answer keys or grading rubrics unless specifically asked.
