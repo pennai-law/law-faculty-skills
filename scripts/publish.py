@@ -256,6 +256,13 @@ SCRUB_RULES = [
     # --- Final standalone "Polk" catch-all (sweeps any remaining) ---
     (r"\bPolk\b", "[Your Name]"),
 
+    # --- Course-specific defaults in agents ---
+    # The private slide-reading-alignment agent defaults to the maintainer's
+    # course length. Published copies take the length from the syllabus.
+    (r"Class duration in minutes \(default: 80 for IP, 75 otherwise\)",
+     "Class duration in minutes (if not given, take it from the syllabus; "
+     "assume 75 only if the syllabus doesn't say)"),
+
     # --- Agent references — make conditional for published skills ---
     # Full sentence form: "Spawn the `agent` agent and..."
     (r"Spawn the `([a-z-]+)` agent", r"If the `\1` agent is available, spawn it"),
