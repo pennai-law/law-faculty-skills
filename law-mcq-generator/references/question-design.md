@@ -2,6 +2,8 @@
 
 Extracted from `law-mcq-generator/SKILL.md` to keep the skill body small; this file loads only when read.
 
+**Contents:** Question Design · Cognitive Taxonomy · Distractor Taxonomy · Difficulty Calibration
+
 ## Question Design
 
 ### Structure

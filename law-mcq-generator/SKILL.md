@@ -6,7 +6,7 @@ description: >
   question, or question bank request.
 license: CC-BY-4.0
 metadata:
-  author: "[Your Name]"
+  author: "Penn Carey Law AI Project"
 ---
 
 # Law School MCQ Exam Generator
@@ -20,7 +20,6 @@ This skill dispatches several sub-agents for quality checks. Each call is guarde
 - `adversarial-balance-validator` — adversarial challenge per question with fact-pattern citation requirement.
 - `construct-alignment-tracer` — verifies every tested issue traces to assigned course materials.
 - `double-read-pass` — fresh-eyes review of the generated exam and answer key.
-- `voice-style-checker` — AI-tell scan.
 
 Requires the agents on the current runtime: `~/.claude/agents/<name>/<name>.md` (Claude Code) or `~/.codex/agents/<name>.toml` (Codex).
 
@@ -58,7 +57,7 @@ If the user's course isn't in the preset list, fall through to the standard
 | Field | IP |
 |---|---|
 | **Course name** | Intellectual Property |
-| **School** | University of Pennsylvania Carey Law School |
+| **School** | [Your Law School] |
 | **Professor** | [Your Name] |
 | **Casebook** | IPNTA |
 | **Materials path** | Ask user — e.g., `~/path/to/IP/course-materials/` |
@@ -214,9 +213,9 @@ The QA stages depend on sub-agents (see Agent Dependencies). Treat a missing, em
 11. **Generate production files** — only after Stages 1-3 pass on the markdown drafts:
     - Generate `.docx` files from the approved markdown content using templates
     - Generate the CSV answer key
-12. **Stage 4 QA**: Output Validation Gate — run `validate_mcq.py` against the generated .docx files. **This is a blocking gate.** If any check fails, fix the markdown source, regenerate `.docx`, and re-run. If the same check fails twice, stop and report.
+12. **Stage 4 QA** (exams are always Word, an exception to any Markdown-by-default rule): Output Validation Gate — run `validate_mcq.py` against the generated .docx files. **This is a blocking gate.** If any check fails, fix the markdown source, regenerate `.docx`, and re-run. If the same check fails twice, stop and report.
 13. `double-read-pass` agent (if available) → fresh-eyes review of the `.docx` documents; fix any problems in the markdown, then regenerate `.docx`
-14. `voice-style-checker` agent (if available) → fix any AI writing tells in the markdown, then regenerate `.docx`
+14. Read the markdown once for AI writing tells and fix them, checking that no fact or answer changed, then regenerate `.docx`
 15. Present all files to user (3 `.docx`, 1 `.csv`, markdown drafts retained as source)
 
 ## What NOT to Do

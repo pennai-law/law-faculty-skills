@@ -6,7 +6,7 @@ description: >
   digest, or compare comments.
 license: CC-BY-4.0
 metadata:
-  author: "[Your Name]"
+  author: "Penn Carey Law AI Project"
 ---
 
 # DOCX Comment Summary Skill

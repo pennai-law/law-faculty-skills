@@ -7,20 +7,19 @@ description: >
 license: CC-BY-4.0
 compatibility: "Requires python-docx"
 metadata:
-  author: "[Your Name]"
+  author: "Penn Carey Law AI Project"
 ---
 
 # Law School Essay Exam Generator
 
 ## Agent Dependencies
 
-This skill dispatches several sub-agents for quality checks. Each call is guarded — the skill works without them, but coverage balancing, construct alignment, and AI-tell checks are significantly weaker.
+This skill dispatches several sub-agents for quality checks. Each call is guarded — the skill works without them, but coverage balancing and construct alignment are significantly weaker.
 
 - `emphasis-map-builder` — ranked emphasis map of testable doctrines from course materials.
 - `construct-alignment-tracer` — verifies every tested issue traces back to assigned readings or class content.
 - `adversarial-balance-validator` — validates that both sides of each legal issue can make credible arguments.
 - `double-read-pass` — fresh-eyes review of fact pattern, rubric, and model answer.
-- `voice-style-checker` — AI-tell scan on the fact pattern.
 
 Requires the agents on the current runtime: `~/.claude/agents/<name>/<name>.md` (Claude Code) or `~/.codex/agents/<name>.toml` (Codex).
 
@@ -55,7 +54,7 @@ of the workflow. The user can override any preset value.
 | Field | IP |
 |---|---|
 | **Course name** | Intellectual Property |
-| **School** | University of Pennsylvania Carey Law School |
+| **School** | [Your Law School] |
 | **Professor** | [Your Name] |
 | **Casebook** | IPNTA (2025 edition) |
 | **Materials path** | Ask user |
@@ -241,16 +240,15 @@ Present this ranking to the user before designing the fact pattern.
 12. Produce quality analysis (including prior exam differentiation)
 13. `construct-alignment-tracer` agent (if available) → verify every issue traces to course materials
 14. `adversarial-balance-validator` agent (if available) → verify both sides can argue each issue
-15. `double-read-pass` agent (if available) → fresh-eyes review of all four outputs; fix any problems found
-16. `voice-style-checker` agent (if available) → fix any style issues in the fact pattern
+15. `double-read-pass` agent (if available) → fresh-eyes review of all four outputs; fix any problems found. If the fixes changed facts, issues or points, run steps 13-15 once more on what changed
+16. Read the fact pattern once for AI writing tells and fix them; check that no fact changed
 17. Run self-check
-18. Generate four .docx files per essay
+18. Generate four .docx files per essay. Exams are always Word, an exception to any Markdown-by-default rule
 19. Generate machine-readable rubric JSON alongside the .docx rubric (see
     Rubric Format for Machine Grading in `references/output-format.md`)
-20. **Recommend running the essay dry run tool** (`~/code/essay-dry-run/`)
-    to stress-test the essay with multiple AI models before finalizing.
-    This is an external tool run from the terminal, not a subagent.
-    Results feed back into potential revisions to the fact pattern or rubric.
+20. **Suggest a dry run.** Have one or more fresh AI sessions answer the essay
+    without the rubric, then grade those answers with it. Issues nobody spots,
+    or that everybody does, may need a change to the facts or the rubric.
 
 ## Double Read
 

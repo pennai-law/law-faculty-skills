@@ -1,15 +1,6 @@
 ---
 name: materials-md
-description: >
-  Convert PDF, DOCX, PPTX, or HTML files to clean markdown for AI ingestion using the
-  materials-converter tool (https://github.com/ai-teaching-lab/materials-converter). Use
-  when the user wants a "clean markdown version" of a document, wants to feed a document to
-  another tool (fact-checker, editor, document generator) and needs the markdown form first,
-  or wants to extract speaker notes from a deck. Trigger on phrases like "convert this PDF",
-  "make this article markdown", "extract the speaker notes", "give me the lecture text",
-  "give me a clean version of this", or any request to turn a non-markdown document into
-  markdown. This skill dispatches to a deterministic Python CLI — it does NOT re-implement
-  conversion in the model.
+description: Convert PDF, DOCX, PPTX, or HTML to clean markdown with the materials-convert CLI. Use for any document-to-markdown request, speaker-note extraction, or input prep for another skill.
 ---
 
 # materials-md — natural-language wrapper for materials-converter
@@ -21,7 +12,7 @@ yourself by reading the source and re-summarizing. The whole point of the Python
 byte-identical reproducibility for legal and scholarly materials; running content through a
 model defeats that.
 
-The underlying tool is [`materials-converter`](https://github.com/ai-teaching-lab/materials-converter),
+The underlying tool is [`materials-converter`](https://github.com/pennai-law/materials-converter),
 an open-source (Apache 2.0) converter built on IBM Research's **Docling**.
 
 ## Prerequisite — install the converter
@@ -30,7 +21,7 @@ The skill calls the `materials-convert` command, which comes from the `materials
 package:
 
 ```bash
-pip install git+https://github.com/ai-teaching-lab/materials-converter
+pip install git+https://github.com/pennai-law/materials-converter
 ```
 
 **First-run note:** Docling downloads its model weights (a few hundred MB) on first use and
@@ -137,7 +128,7 @@ produced a 1,200-word transcript dropping bullet content."
 - It does not read PDFs/DOCX/PPTX directly via the model. The CLI does the conversion
   deterministically; the model orchestrates and reports.
 - It does not modify the conversion logic. Bugs in the CLI are fixed in the
-  [materials-converter repo](https://github.com/ai-teaching-lab/materials-converter), not by
+  [materials-converter repo](https://github.com/pennai-law/materials-converter), not by
   editing this skill.
 - It does not retry failed conversions automatically. If `materials-convert` exits non-zero,
   surface the stderr message to the user and ask how to proceed.

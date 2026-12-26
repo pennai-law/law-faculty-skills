@@ -4,7 +4,7 @@ Extracted from `law-document/SKILL.md` to keep the skill body small; this file l
 
 ## Document Formatting Spec
 
-All formatting uses the same precise values as the memo skill so documents from the same office look consistent.
+Use the same values throughout so documents from one office look consistent. If the user's school has its own standard, follow that instead.
 
 ### Page Setup
 - **Margins**: 1" on all sides (1440 twips)
@@ -27,7 +27,7 @@ section.right_margin = Inches(1)
 
 ### Title Block (for proposals and reports)
 ```
-[Penn Carey Law logo — centered, 2.875" wide, proportionally scaled]
+[Logo, if the user has one — centered, about 2.875" wide]
 
 [DOCUMENT TITLE]        ← centered, bold, Cambria 12pt, all caps or title case
 [Subtitle if needed]    ← centered, not bold
@@ -40,7 +40,7 @@ Title paragraph: `alignment=CENTER`, Cambria bold 12pt, `w:after="80"`
 For shorter or internal documents, a simpler title is fine — just bold centered title, date below.
 
 ### Horizontal Rule
-Same as memo skill — paragraph with bottom border:
+Paragraph with bottom border:
 ```xml
 <w:pBdr><w:bottom w:val="single" w:color="000000" w:sz="6" w:space="1"/></w:pBdr>
 ```

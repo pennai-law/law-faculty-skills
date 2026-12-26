@@ -3,6 +3,8 @@
 Depth behind Steps 1 and 2 of the skill. Read when choosing a chart type, or
 when checking one for distortion.
 
+**Contents:** Part 1 — Encoding · Part 2 — Integrity · Part 3 — Tables
+
 ## Part 1 — Encoding
 
 ### The hierarchy

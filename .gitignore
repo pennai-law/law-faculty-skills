@@ -6,15 +6,4 @@ __pycache__/
 # Per-user Claude Code settings (permissions, etc.)
 .claude/settings.local.json
 
-# Source skills not in the public release
-polk-memo/
-polk-document/
-polk-email-style/
-send-to-email/
-ip-problems/
-class-prep-skill/
-polk-zotero/
 **/design.md
-
-# Eddie run reports — saved to CWD by the skill, never a repo artifact
-Eddie_Review_*.md

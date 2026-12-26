@@ -2,6 +2,8 @@
 
 Extracted from `law-essay-generator/SKILL.md` to keep the skill body small; this file loads only when read.
 
+**Contents:** Assessment-Science Framework · Fact Pattern Design · Prompt Style
+
 ## Assessment-Science Framework
 
 ### SOLO Taxonomy for Issue Layering
