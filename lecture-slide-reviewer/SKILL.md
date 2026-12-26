@@ -6,7 +6,7 @@ description: >
   prep use law-class-prep.
 license: CC-BY-4.0
 metadata:
-  author: "[Your Name]"
+  author: "Penn Carey Law AI Project"
 ---
 # Lecture Slide Reviewer
 

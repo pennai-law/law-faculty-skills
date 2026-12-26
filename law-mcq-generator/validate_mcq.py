@@ -19,9 +19,32 @@ from docx import Document
 # ---------------------------------------------------------------------------
 
 def load_paragraphs(path):
-    """Return list of paragraph text strings from a .docx file."""
-    doc = Document(path)
-    return [p.text for p in doc.paragraphs]
+    """Return list of paragraph text strings from a .docx file.
+
+    gen_docx.py lets Word number the answer choices, so "(a)" isn't in the
+    paragraph text. Add the letter Word would show. Counting per list id means
+    a list that fails to restart shows up as "(e)" and is reported.
+    """
+    counters = Counter()
+    lines = []
+    for p in Document(path).paragraphs:
+        text = p.text
+        if (p.style.name == "Answer" and text.strip()
+                and not re.match(r'^\s*\([a-z]\)', text)):
+            num_id = _list_id(p)
+            if num_id:
+                text = f"({chr(ord('a') + counters[num_id] % 26)}) {text.strip()}"
+                counters[num_id] += 1
+        lines.append(text)
+    return lines
+
+
+def _list_id(paragraph):
+    """The numId that applies to a paragraph: its own, else its style's."""
+    for pPr in (paragraph._p.pPr, paragraph.style.element.pPr):
+        if pPr is not None and pPr.numPr is not None and pPr.numPr.numId is not None:
+            return pPr.numPr.numId.val  # 0 means numbering is switched off
+    return None
 
 
 def median(values):

@@ -8,7 +8,7 @@ Generate **four Word documents (.docx)** per essay using python-docx.
 
 ### Document Formatting
 
-All documents use Penn Law formatting:
+All documents use this formatting:
 - **Font:** Cambria 12pt throughout (body, headings, answer choices)
 - **Margins:** 1" on all sides
 - **Line spacing:** 1.15

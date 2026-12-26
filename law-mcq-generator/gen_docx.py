@@ -9,20 +9,20 @@ Uses the MCQ skill's templates (exam_template.docx, answer_key_template.docx,
 student_answer_key_template.docx) for consistent formatting.
 
 Usage:
-    python gen_docx.py <source_dir> [--output <output_dir>] [--prefix <filename_prefix>]
-                       [--school <school>] [--course <course>] [--semester <semester>]
-                       [--professor <professor>]
+    python gen_docx.py <source_dir> --school <school> --course <course>
+                       --semester <semester> --professor <professor>
+                       [--output <output_dir>] [--prefix <filename_prefix>]
 
     source_dir: directory containing draft_full_set.md, draft_answer_key_full.md,
                 and draft_answer_key_student.md
 
+    The school, course, semester and professor go on the title page, so they
+    have no defaults. Write the course as "NAME — NUMBER", for example
+    "CONTRACTS — LAW 501".
+
     Defaults:
       --output     ~/Downloads/
-      --prefix     IP_Final_Exam_MCQ
-      --school     UNIVERSITY OF PENNSYLVANIA CAREY LAW SCHOOL
-      --course     INTRODUCTION TO INTELLECTUAL PROPERTY — LAW 507
-      --semester   SPRING 2026
-      --professor  [Your Name]
+      --prefix     MCQ
 """
 
 import argparse
@@ -151,11 +151,12 @@ def generate_exam(exam_md, output_path, school, course, semester, professor,
     # Update header. Default layout: three-part (left/center/right) using a
     # center-aligned tab stop at the midpoint of the content area and a
     # right-aligned tab stop at the right margin — e.g.
-    #   [ LAW 507        INTRODUCTION TO INTELLECTUAL PROPERTY        SPRING 2026 ]
+    #   [ LAW 501        CONTRACTS        FALL 2027 ]
     # If the caller supplies a literal --header string, honor it as-is.
     use_three_part = not header_text
     if use_three_part:
-        m = re.search(r'(.+?)\s*[—–-]\s*(LAW\s+\S+)', course, re.IGNORECASE)
+        # "NAME — NUMBER"; the number may be "LAW 501", "6021", "JD-210", etc.
+        m = re.search(r'^(.+?)\s*[—–-]\s*((?:[A-Z]+[\s-]*)?\d\S*)\s*$', course, re.IGNORECASE)
         if m:
             course_name = m.group(1).strip()
             course_code = m.group(2).strip()
@@ -226,17 +227,18 @@ def generate_exam(exam_md, output_path, school, course, semester, professor,
     # professor, "PART 1: ...") would otherwise be re-emitted as body text.
     # Fast-forward to the first real instruction paragraph.
     title_patterns = [
-        re.compile(r'^\*{0,2}UNIVERSITY OF .+\*{0,2}$', re.IGNORECASE),
-        re.compile(r'^\*{0,2}INTRODUCTION TO .+\*{0,2}$', re.IGNORECASE),
         re.compile(r'^\*{0,2}FINAL EXAM.*\*{0,2}$', re.IGNORECASE),
         re.compile(r'^\*{0,2}PRACTICE .*QUESTIONS\*{0,2}$', re.IGNORECASE),
-        re.compile(r'^\*{0,2}SPRING \d{4}\*{0,2}$', re.IGNORECASE),
-        re.compile(r'^\*{0,2}FALL \d{4}\*{0,2}$', re.IGNORECASE),
+        re.compile(r'^\*{0,2}(SPRING|SUMMER|FALL|WINTER) \d{4}\*{0,2}$', re.IGNORECASE),
         re.compile(r'^\*{0,2}Professor .+\*{0,2}$'),
         re.compile(r'^\*{0,2}PART \d+:.*\*{0,2}$', re.IGNORECASE),
     ]
     def is_title_line(line):
         stripped = line.strip()
+        plain = stripped.strip("*# ").lower()
+        course_only = re.split(r"\s*[\u2014\u2013]\s*", course)[0]
+        if plain and plain in {x.strip().lower() for x in (school, course, course_only, semester, professor)}:
+            return True
         return any(p.match(stripped) for p in title_patterns)
 
     # Consume consecutive title/blank lines at the top of the md
@@ -768,12 +770,13 @@ if __name__ == "__main__":
         help="Output directory (default: ~/Downloads/)")
     parser.add_argument("--prefix", default="MCQ",
         help="Filename prefix (default: MCQ)")
-    parser.add_argument("--school",
-        default="UNIVERSITY OF PENNSYLVANIA CAREY LAW SCHOOL")
-    parser.add_argument("--course",
-        default="INTRODUCTION TO INTELLECTUAL PROPERTY \u2014 LAW 507")
-    parser.add_argument("--semester", default="SPRING 2026")
-    parser.add_argument("--professor", default="[Your Name]")
+    parser.add_argument("--school", required=True,
+        help="School name for the title page")
+    parser.add_argument("--course", required=True,
+        help="Course name and number for the title page")
+    parser.add_argument("--semester", required=True,
+        help="For example: FALL 2027")
+    parser.add_argument("--professor", required=True)
     parser.add_argument("--header",
         help="Custom header text for exam document")
 

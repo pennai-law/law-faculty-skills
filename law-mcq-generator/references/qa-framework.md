@@ -117,17 +117,12 @@ These tests catch genuinely flawed questions. Do not skip them.
   cases where the facts point toward a distractor — the most dangerous
   type of misalignment because the question punishes careful readers.
 
-**Automated fact-dependency validation (optional but recommended):**
-Only where `~/code/mcq-dry-run/` exists ([Your Name]'s own machines); otherwise
-skip. After generating the full exam, run the no-materials test from that
-MCQ dry-run infrastructure (its CLAUDE.md lists the current models, cost,
-and run time). It sends the exam to several AI models without any fact
-patterns or course materials; questions the models answer correctly anyway
-are fact-independent candidates. Target: fewer than 25% of questions
-answered correctly without materials. If this threshold is exceeded, the
-distractor mix is likely wrong — too many distractors state incorrect
-legal principles rather than misapplying correct ones. Run with
-`python3 run_phase.py phase1` from that directory.
+**Automated fact-dependency check (optional but recommended):**
+Give a fresh AI session only the stems and answer choices, with no fact
+patterns, course materials or key, and have it answer every question. Questions
+it gets right anyway are fact-independent candidates. Target: fewer than 25%
+answered correctly without the facts. Above that, too many distractors
+probably state incorrect legal principles rather than misapplying correct ones.
 
 **Course material alignment test (construct alignment):**
 - For each question, trace the tested doctrine back to a specific source

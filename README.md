@@ -1,6 +1,6 @@
 # AI Skills for Law Faculty
 
-Skills for AI assistants that help law faculty write exams, build class problems, and prepare for class. From the [Penn Carey Law AI Project](https://pennai.law).
+Skills for AI assistants that help law faculty at any school write exams, build class problems, and prepare for class. From the [Penn Carey Law AI Project](https://pennai.law).
 
 Every skill follows the **[agentskills specification](https://github.com/agentskills/agentskills)**, a cross-tool format for AI assistant skills, so the same files work in [Claude Code](https://claude.ai/code), [Gemini CLI](https://github.com/google-gemini/gemini-cli), [ChatGPT](https://chatgpt.com) (including ChatGPT EDU), and any other tool that reads the format. Install the ones you want.
 
@@ -45,7 +45,7 @@ You don't need special commands. Ask in plain language and the assistant picks t
 
 | Skill | What it does | Extra dependencies |
 |---|---|---|
-| **law-document** | Formatting conventions for Word documents in Penn Carey Law style. The exam and class-prep skills use it for their .docx output. | python-docx |
+| **law-document** | Structure and formatting for law school documents, with your own logo if you want one. The exam and class-prep skills use it for their .docx output. | python-docx |
 | **tufte-visuals** | Guidance for honest, readable charts, tables, and diagrams. law-document points to it. | None |
 | **docx-comment-summary** | Pull every reviewer comment out of one or more Word files into a markdown report | None (stdlib only) |
 
@@ -118,7 +118,7 @@ cp -r law-faculty-skills/law-mcq-generator ~/.gemini/skills/
 
 ### ChatGPT (including ChatGPT EDU)
 
-ChatGPT supports [Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) on Business, Enterprise, and EDU plans, which includes Penn's ChatGPT EDU.
+ChatGPT supports [Skills](https://help.openai.com/en/articles/20001066-skills-in-chatgpt) on Business, Enterprise, and EDU plans.
 
 **Option 1: upload as a ChatGPT Skill (recommended)**
 
@@ -147,15 +147,19 @@ Copy skill folders to wherever your tool reads agentskills.
 ## Customization
 
 ### Your name and title
-Some skills use placeholder text. Open the SKILL.md of an installed skill and replace:
+The exam generators use placeholder text in their course presets. Open the SKILL.md of the installed skill and replace:
 - `[Your Name]` with your name
-- `[Your Title]` with your title (e.g., "Professor of Law")
+- `[Your Law School]` with your school's name
 
 ### Course presets
-The exam generators (law-mcq-generator, law-essay-generator) ship with an IP course preset. To add your course, open the skill's SKILL.md, find the "Course Presets" table, and add a row with your course name, casebook, and doctrinal areas.
+The exam generators (law-mcq-generator, law-essay-generator) ship with an IP course preset. To add your course, open the skill's SKILL.md, find the "Course Presets" table, and add a column with your course name, casebook, and doctrinal areas.
 
 ### Document formatting
-law-document uses Penn Carey Law branding (logo, Cambria font). The logo is bundled with the skill.
+law-document uses Cambria 12pt and no logo. To add yours, save it as `law-document/assets/logo.png` in the installed skill. To change the fonts or spacing, edit `law-document/references/formatting-spec.md`.
+
+## Contributing
+
+Suggestions and fixes are welcome from any school. Open an issue or a pull request, and run `python3 scripts/check.py` first. Keep examples invented: no real students, colleagues, or course records.
 
 ## License
 

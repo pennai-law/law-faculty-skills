@@ -5,7 +5,7 @@ description: >
   alignment, and a lecture guide. Use for class prep or a full check of class materials.
 license: CC-BY-4.0
 metadata:
-  author: "[Your Name]"
+  author: "Penn Carey Law AI Project"
 ---
 
 # Class Prep Skill

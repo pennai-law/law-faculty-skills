@@ -46,6 +46,13 @@ Templates (`exam_template.docx`, `answer_key_template.docx`,
 pre-defined styles. Use `gen_docx.py` in this skill's directory to build the
 documents — it locates the templates relative to itself.
 
+```bash
+python3 gen_docx.py <source_dir> --school "SCHOOL NAME" --course "CONTRACTS — LAW 501" \
+  --semester "FALL 2027" --professor "Name"
+```
+
+All four go on the title page and have no defaults. Ask for any you don't know.
+
 Each template contains placeholder paragraphs (one per style) to keep
 style definitions alive. **Clear all placeholder paragraphs before
 adding content** — they exist only to preserve the style XML.

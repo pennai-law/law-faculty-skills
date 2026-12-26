@@ -6,7 +6,7 @@ description: >
   hypothetical request.
 license: CC-BY-4.0
 metadata:
-  author: "[Your Name]"
+  author: "Penn Carey Law AI Project"
 ---
 # Law Class Problem Generator and Reviser
 

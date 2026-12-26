@@ -50,4 +50,4 @@ substantive problems that checklists miss.
 
 If the double read reveals problems, fix them before running the self-check.
 
-**AI tell scan:** After the double read, if the `voice-style-checker` agent is available, spawn it and pass it the fact pattern file path. Fix any issues it flags before running the self-check.
+**AI tell scan:** After the double read, read the fact pattern once for AI writing tells and fix them, checking that no fact changed, before running the self-check.
